@@ -1,12 +1,40 @@
 import sqlite3
+import os, sys
+from pathlib import Path
+from platformdirs import user_data_dir, user_config_dir
+import tomllib
 
 
 class Database:
+    @staticmethod
+    def get_db_path() -> Path:
+        # checks for environment variables first, if "VAULTIX_DB" variable is set it returns its path value
+        env = os.environ.get("VAULTIX_DB")
+        if env:
+            return Path(env).expanduser()
+
+        # checks for a configuration file for example "~/.config/vaultix/config.toml", opens the config.toml file and check for a variable called db_path
+        cfg = Path(user_config_dir("vaultix")) / "config.toml"
+        if cfg.exists():
+            with open(cfg, "rb") as f:
+                custom = tomllib.load(f).get("db_path")
+            if custom:
+                return Path(custom).expanduser()
+
+        # if neither settings are set, returns the default path for app data
+        return Path(user_data_dir("vaultix")) / "vaultix.db"
+
+
     def __init__(self):
         ## create the connection and the cursor variables to start execution
-        self.db = sqlite3.connect("vaultix.db")
+        path = self.get_db_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.db = sqlite3.connect(path)
         self.exe = self.db.cursor()
         self.init_db()
+
+        if sys.platform != "win32":
+            os.chmod(path, 0o600)
 
 
     def init_db(self):

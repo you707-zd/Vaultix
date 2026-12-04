@@ -55,6 +55,21 @@ python project.py
 
 The database file (`vaultix.db`) is created automatically on first run.
 
+**Update:**
+
+- **Database location.** The database is no longer created in the current directory. It now lives in a per-user data folder, so you can run Vaultix from anywhere and always get the same vault:
+  - Linux: `~/.local/share/vaultix/vaultix.db`
+  - Windows: `%LOCALAPPDATA%\vaultix\vaultix.db`
+- **Custom location.** To store the database somewhere else, either:
+  - set the `VAULTIX_DB` environment variable (e.g. `VAULTIX_DB=/path/to/vaultix.db python project.py`), or
+  - create a config file at `~/.config/vaultix/config.toml` (Linux) containing:
+    ```toml
+    db_path = "/path/to/vaultix.db"
+    ```
+  
+  The environment variable takes priority over the config file, which takes priority over the default.
+- **Requires Python 3.11+** (the config file support uses `tomllib`).
+
 ---
 
 ## Usage
